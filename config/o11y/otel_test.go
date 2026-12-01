@@ -61,7 +61,8 @@ func TestSetup(t *testing.T) {
 		assert.Assert(t, cmp.Len(metrics, 1))
 		metric := metrics[0]
 		assert.Check(t, cmp.Equal("test.service.my_count", metric.Name))
-		assert.Check(t, cmp.Equal("1|c|", metric.Value))
+		assert.Check(t, cmp.Equal("1", metric.Value))
+		assert.Check(t, cmp.Equal("c", metric.Type))
 		assert.Check(t, cmp.Contains(metric.Tags, "service:test-service"))
 		assert.Check(t, cmp.Contains(metric.Tags, "version:1.2.3"))
 		assert.Check(t, cmp.Contains(metric.Tags, "mode:banana"))

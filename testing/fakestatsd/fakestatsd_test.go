@@ -3,7 +3,7 @@ package fakestatsd_test
 import (
 	"testing"
 
-	"github.com/DataDog/datadog-go/statsd"
+	"github.com/DataDog/datadog-go/v5/statsd"
 	"gotest.tools/v3/assert"
 	"gotest.tools/v3/assert/cmp"
 	"gotest.tools/v3/poll"
@@ -38,7 +38,7 @@ func TestFakeStatsd(t *testing.T) {
 			return poll.Success()
 		})
 		assert.Check(t, cmp.DeepEqual([]fakestatsd.Metric{
-			{Name: "com.mycompany.my_count", Value: "1|c|", Tags: []string{"version:1.2.3", "mytag:value"}},
+			{Name: "com.mycompany.my_count", Value: "1", Type: "c", Tags: []string{"version:1.2.3", "mytag:value"}},
 		}, s.Metrics()))
 	})
 }
