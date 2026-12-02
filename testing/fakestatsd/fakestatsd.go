@@ -3,6 +3,7 @@ package fakestatsd
 import (
 	"bytes"
 	"net"
+	"slices"
 	"strings"
 	"sync"
 
@@ -43,6 +44,7 @@ func (s *FakeStatsd) Addr() string {
 
 type Metric struct {
 	Name  string
+	Type  string
 	Value string
 	Tags  []string
 }
@@ -87,8 +89,10 @@ func (s *FakeStatsd) listen() {
 			if len(rawMetric) == 0 {
 				continue
 			}
-			metric := parse(string(rawMetric))
-			s.recordMetric(metric)
+			metrics := parse(string(rawMetric))
+			for _, metric := range metrics {
+				s.recordMetric(metric)
+			}
 		}
 	}
 }
@@ -97,16 +101,44 @@ func (s *FakeStatsd) close() {
 	_ = s.connection.Close()
 }
 
-func parse(raw string) Metric {
-	metricNameAndRest := strings.SplitN(raw, ":", 2)
-	name := metricNameAndRest[0]
-	valueAndTags := strings.SplitN(metricNameAndRest[1], "#", 2)
-	value := valueAndTags[0]
-	var tags []string
-
-	if len(valueAndTags) > 1 {
-		tags = strings.Split(valueAndTags[1], ",")
+func parse(raw string) []Metric {
+	nameAndValues, raw, ok := strings.Cut(raw, "|")
+	if !ok {
+		return nil
 	}
 
-	return Metric{Name: name, Value: value, Tags: tags}
+	name, rawValues, ok := strings.Cut(nameAndValues, ":")
+	if !ok {
+		return nil
+	}
+
+	values := strings.Split(rawValues, ":")
+
+	metricType, raw, ok := strings.Cut(raw, "|")
+	if !ok {
+		return nil
+	}
+
+	var tags []string
+
+	for len(raw) > 0 {
+		var optionalField string
+		optionalField, raw, _ = strings.Cut(raw, "|")
+		if strings.HasPrefix(optionalField, "#") {
+			tags = strings.Split(optionalField[1:], ",")
+		}
+	}
+
+	metrics := make([]Metric, 0, len(values))
+
+	for _, value := range values {
+		metrics = append(metrics, Metric{
+			Name:  name,
+			Type:  metricType,
+			Value: value,
+			Tags:  slices.Clone(tags),
+		})
+	}
+
+	return metrics
 }

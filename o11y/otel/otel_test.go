@@ -1228,9 +1228,7 @@ func TestMetrics(t *testing.T) {
 			}
 
 			found = true
-			valParts := strings.Split(m.Value, "|")
-			assert.Check(t, len(valParts) >= 2)
-			e.assert(valParts[0])
+			e.assert(m.Value)
 		}
 		assert.Check(t, found, "no metric named %s", e.name)
 	}
