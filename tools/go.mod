@@ -6,7 +6,7 @@ toolchain go1.27.4
 
 require (
 	github.com/golangci/golangci-lint/v2 v2.14.0
-	github.com/gwatts/rootcerts v0.0.0-20260901192443-18189d149cca
+	github.com/gwatts/rootcerts v0.0.0-20261201185426-76cd0c1a2e51
 	github.com/rinchsan/gosimports v0.3.8
 	gotest.tools/gotestsum v1.13.0
 )
