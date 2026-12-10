@@ -67,6 +67,17 @@ func TestReleaser_Publish(t *testing.T) {
 		assert.Check(t, golden.String(checksums, "expected-checksums.txt"))
 	}))
 
+	t.Run("Check checksums has the release's tags", func(t *testing.T) {
+		resp, err := fix.Client.GetObjectTagging(ctx, &s3.GetObjectTaggingInput{
+			Bucket: &fix.Bucket,
+			Key:    aws.String("app/0.0.1-dev/checksums.txt"),
+		})
+		assert.Assert(t, err)
+		assert.Check(t, cmp.DeepEqual(resp.TagSet, []types.Tag{
+			{Key: aws.String("tag-name"), Value: aws.String("tag-value")},
+		}, cmpopts.IgnoreUnexported(types.Tag{})))
+	})
+
 	assert.Assert(t, t.Run("Check checksums are written to disk", func(t *testing.T) {
 		b, err := os.ReadFile(tmpDir.Join("bin", "checksums.txt"))
 		assert.Assert(t, err)
