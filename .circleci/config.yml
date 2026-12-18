@@ -2,10 +2,6 @@ version: 2.1
 
 x-data:
   go_versions: &go_versions
-    - '1.22'
-    - '1.23'
-    - '1.24'
-    - '1.25'
     - '1.26'
     - '1.27'
 
@@ -37,6 +33,8 @@ jobs:
         type: string
     docker:
       - image: cimg/go:<<parameters.go_version>>
+        environment:
+          GOTOOLCHAIN: local
     resource_class: large
     environment:
       GOMAXPROCS: 4
@@ -63,6 +61,8 @@ jobs:
         type: string
     docker:
       - image: cimg/go:<<parameters.go_version>>
+        environment:
+          GOTOOLCHAIN: local
       - image: circleci/postgres:13.5-ram
         environment:
           POSTGRES_USER: user
