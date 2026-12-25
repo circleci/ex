@@ -124,7 +124,7 @@ func ClientCancelled() gin.HandlerFunc {
 				return
 			}
 			// check whether there were any errors within the gin handling, for instance
-			// during rendering, and make a not on any active span
+			// during rendering, and make a note on any active span
 			if len(c.Errors) > 0 {
 				o11y.AddField(ctx, "gin_internal_error", c.Errors)
 			}
