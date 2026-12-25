@@ -26,10 +26,10 @@ type System struct {
 	cleanups        []func(ctx context.Context) error
 }
 
-// New create a new system with a context that can be used to coordinate
+// New creates a new system with a context that can be used to coordinate
 // cancellation of the added services. The context is also expected to contain
 // an o11y provider that will be used to produce metrics.
-// It is expected that the context cancelled when the service receives a signal,
+// It is expected that the context is cancelled when the service receives a signal,
 // but will also be cancelled when any of the services returns an error.
 // The context may be cancelled by the caller, to stop the services.
 func New() *System {
@@ -42,7 +42,7 @@ var terminationTestHook = termination.Handle
 
 // Run runs any services added to the system, it also adds a signal handler that
 // a worker to gather and publish system metrics.
-// Run is blocking and will only return when all it's services have finished.
+// Run is blocking and will only return when all its services have finished.
 // The error returned will be the first error returned from any of the services.
 // The terminationDelay passed in is the amount of time to wait between receiving a
 // signal and cancelling the system context
@@ -104,7 +104,7 @@ func (r *System) AddGauges(g GaugeProducer) {
 }
 
 // AddCleanup stores function in the system that will be called when Cleanup is called.
-// The functions added here will be invoked when Cleanup is called, which is typically.
+// The functions added here will be invoked when Cleanup is called, which is typically
 // after Run has returned.
 func (r *System) AddCleanup(c func(ctx context.Context) error) {
 	r.cleanups = append(r.cleanups, c)
